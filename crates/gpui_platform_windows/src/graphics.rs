@@ -37,6 +37,7 @@ mod unavailable {
             &self,
             _hwnd: HWND,
             _font_params: &crate::direct_write::FontRenderingParams,
+            _draw_above_child_windows: bool,
         ) -> Result<GraphicsRenderer> {
             match *self {}
         }

@@ -132,6 +132,7 @@ impl WindowsWindowState {
         display: WindowsDisplay,
         min_size: Option<Size<Pixels>>,
         appearance: WindowAppearance,
+        draw_above_child_windows: bool,
         draw_coordinator: Rc<DrawCoordinator>,
         border_offset: WindowBorderOffset,
     ) -> Result<Self> {
@@ -157,7 +158,7 @@ impl WindowsWindowState {
         let font_params = system_font_rendering_params();
         #[cfg(feature = "d3d11")]
         let font_params = font_params.into();
-        let mut renderer = graphics.create_renderer(hwnd, font_params)?;
+        let mut renderer = graphics.create_renderer(hwnd, font_params, draw_above_child_windows)?;
         renderer.resize(client_bounds.size);
         let callbacks = Callbacks::default();
         let input_handler = None;
@@ -299,6 +300,7 @@ impl WindowsWindowInner {
             context.display,
             context.min_size,
             context.appearance,
+            context.draw_above_child_windows,
             context.draw_coordinator.clone(),
             context.border_offset.clone(),
         )?;
@@ -437,6 +439,7 @@ struct WindowCreateContext {
     platform: Weak<WindowsPlatformInner>,
     appearance: WindowAppearance,
     windows_build_number: u32,
+    draw_above_child_windows: bool,
     graphics: GraphicsSession,
     draw_coordinator: Rc<DrawCoordinator>,
     parent_hwnd: Option<HWND>,
@@ -588,6 +591,7 @@ impl WindowsWindow {
             platform,
             appearance,
             windows_build_number,
+            draw_above_child_windows: params.draw_above_child_windows,
             graphics,
             draw_coordinator,
             parent_hwnd,
