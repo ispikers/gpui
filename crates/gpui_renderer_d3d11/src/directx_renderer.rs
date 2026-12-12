@@ -14,7 +14,7 @@ use gpui::{
     Size, SubpixelSprite, Underline, WindowBackgroundAppearance, quad_depth, quad_depth_scale,
 };
 use gpui_util::ResultExt;
-#[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+#[cfg(any(test, feature = "headless-renderer"))]
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_USAGE_STAGING,
 };
@@ -82,7 +82,7 @@ enum RenderTargetKind {
         draw_above_child_windows: bool,
     },
     /// A texture that is read back or discarded, never presented.
-    #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+    #[cfg(any(test, feature = "headless-renderer"))]
     Offscreen,
 }
 
@@ -241,7 +241,7 @@ impl D3D11Renderer {
     }
 
     /// Creates a renderer that draws into an offscreen texture instead of a window.
-    #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+    #[cfg(any(test, feature = "headless-renderer"))]
     pub(crate) fn new_offscreen(
         directx_devices: &DirectXDevices,
         font_rendering_params: FontRenderingParams,
@@ -304,7 +304,7 @@ impl D3D11Renderer {
     }
 
     /// Submits recorded commands to the GPU without waiting for them.
-    #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+    #[cfg(any(test, feature = "headless-renderer"))]
     pub(crate) fn flush(&self) {
         if let Some(devices) = &self.devices {
             unsafe { devices.device_context.Flush() };
@@ -312,7 +312,7 @@ impl D3D11Renderer {
     }
 
     /// Fails if the device was removed, which offscreen renderers don't recover from.
-    #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+    #[cfg(any(test, feature = "headless-renderer"))]
     pub(crate) fn check_device(&self) -> Result<()> {
         let devices = self.devices.as_ref().context("devices missing")?;
         unsafe { devices.device.GetDeviceRemovedReason() }
@@ -592,7 +592,7 @@ impl D3D11Renderer {
     }
 
     /// Copies the render target into a CPU-readable texture and returns it as RGBA.
-    #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+    #[cfg(any(test, feature = "headless-renderer"))]
     pub(crate) fn read_render_target(&self) -> Result<image::RgbaImage> {
         let devices = self.devices.as_ref().context("devices missing")?;
         let device = &devices.device;
@@ -1042,7 +1042,7 @@ impl DirectXResources {
                 width,
                 height,
             )?),
-            #[cfg(any(test, feature = "test-support", feature = "bench-support"))]
+            #[cfg(any(test, feature = "headless-renderer"))]
             RenderTargetKind::Offscreen => None,
         };
 
